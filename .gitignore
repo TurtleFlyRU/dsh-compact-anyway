@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tgz
+*.zip
+*.sha256
+*.log
+.DS_Store

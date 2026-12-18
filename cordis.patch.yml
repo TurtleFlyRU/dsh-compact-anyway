@@ -1,0 +1,31 @@
+# Compact Anyway — bundle patch.
+#
+# Step 1, as shipped: provide the entry and arm it. The row is inserted at the
+# composition root, where dsh-base keeps `compaction-basic` inactive, so this adds a
+# `compaction` provider without taking the shipped backend away from anywhere else.
+# Existing sessions keep behaving exactly as before; verify the install on the Plugins
+# page, where the `compact-anyway` entry logs one `armed (...)` line naming whether it
+# provides or is shadowed on the `compaction` seam.
+#
+# Step 2, the takeover — ACTIVE in this profile. Agent
+# presets declare their own `compaction-basic` row, and that preset-local row shadows
+# any root provider inside the preset realm — so until it is disabled, `/compact` and
+# automatic pressure still run the shipped oldest-first backend. Disabling by id is the
+# mechanism dsh-sdk-preset already uses for nested rows, and it reaches every preset.
+# After that, every realm resolves `compaction` to this engine: destination-aware
+# planning, protected opening brief, protected recent tail, hard summary cap, and a
+# reported floor instead of MODEL_SWITCH_COMPACTION_FAILED.
+#
+# Rollback: re-comment those two lines (immediate), or disable/uninstall this bundle.
+- insert:
+    - id: compact-anyway
+      name: dsh-compact-anyway
+- id: compact-anyway
+  name: dsh-compact-anyway
+  # The live-fire check of summaryAnyway ran here with the delegate pointed at a dead port and
+  # `summarizerPrefer: configured`, and was reverted. Defaults are enough: the destination
+  # route leads, alternates follow, and a route that refused goes on a short cooldown.
+  config: {}
+
+- id: compaction-basic
+  disabled: true

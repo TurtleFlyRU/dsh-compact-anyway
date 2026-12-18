@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Compact Anyway",
+    "description": "Compaction that reaches the target model's token budget and writes the summary on whichever route can answer: prices the whole surface against the destination route, reserves the prompt entering the step, protects the opening brief and the recent steps, caps the summary hard, and reports the reachable floor instead of failing the model switch. `summary_anyway` summarizes a session regardless of which provider, port or tunnel earlier turns used."
+  }
+}
