@@ -1,0 +1,33 @@
+name: tests
+
+# The point of this workflow is narrow but load-bearing: the arithmetic, the route policy and the
+# command argument grammar are the parts that make "the budget converges" and "a typo cannot write"
+# true, and they run here without DSH, without a network and without a model — which is how they
+# stayed testable in the first place.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  suites:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: syntax
+        run: |
+          node --check anyway.js
+          node --check planner.js
+          node --check routes.js
+          node --check command.js
+      - name: planner suite
+        run: node planner.test.mjs
+      - name: route suite
+        run: node routes.test.mjs
+      - name: command argument suite
+        run: node command.test.mjs
+      - name: the published archive holds every runtime file
+        run: npm pack --dry-run
