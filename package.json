@@ -24,6 +24,7 @@
     "icon.svg",
     "locale/",
     "README.md",
+    "docs/",
     "CHANGELOG.md",
     "LICENSE"
   ],
