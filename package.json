@@ -1,6 +1,6 @@
 {
   "name": "dsh-compact-anyway",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "description": "Compaction backend that reaches the destination model's token budget by construction and writes the summary on whichever route can answer: zone-aware range planning, reserved incoming prompt, hard summary cap, route failover with cooldown, and a reported floor instead of a hard failure.",
   "main": "anyway.js",
   "type": "module",

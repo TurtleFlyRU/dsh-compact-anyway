@@ -2,6 +2,14 @@
 
 All numbers in these entries were observed on the author's own DSH profile, not estimated.
 
+## 0.3.7
+
+**Documentation only — no code change.** The README is rewritten as a plain user guide: what it is, the two
+problems it removes, install, and how to run the `/compactAnyway` cases and the two tools, with a short config
+table. The full design (convergence argument, complete config reference, live verification log, the DSH seams it
+relies on, boundaries) moved verbatim into `docs/DETAIL.md`, which now ships in the release tarball. Suite unchanged
+at 75 assertions; this version exists so the published release assets carry the current README and detail doc.
+
 ## 0.3.6
 
 **A `noop` now says why.** The most common reason a fresh plan returns `noop: surface too small` is not a
