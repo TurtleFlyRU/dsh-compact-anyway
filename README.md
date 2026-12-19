@@ -77,7 +77,7 @@ its own counter and is skipped entirely when the surface did not move.
 | `anyway.js` | the plugin: `CompactAnywayEngine extends BasicCompactionEngine`, the `agent/pre-step` / `agent/status` / `session/event` / `agent/request-error` listeners, the two tools, the route candidate list, the failover landing, the `summarize()` steering |
 | `planner.js` | pure arithmetic: budget, zone keeps, ladder, forced summary, floors. Imports nothing |
 | `routes.js` | pure logic: candidate ordering, window filtering, cooldown policy, failure classification. Imports nothing |
-| `planner.test.mjs`, `routes.test.mjs` | 61 assertions, runnable with any Node ≥ 20 |
+| `planner.test.mjs`, `routes.test.mjs`, `command.test.mjs` | 75 assertions, runnable with any Node ≥ 20 |
 | `cordis.patch.yml` | the loader patch layer: inserts the row, keeps a top-level editable `config`, holds the takeover disable |
 | `locale/en.json`, `locale/ru.json` | `meta.title` / `meta.description` for the Plugins page |
 | `icon.svg` | entry icon |
@@ -113,7 +113,68 @@ either backend is readable by both — this plugin adds no session event types.
 
 ## Asking it
 
-Two tools are registered. Both act on the session that asks, so nothing needs a session id.
+One slash command and two tools. All three act on the session that asks or types, so nothing needs a
+session id, and all three run **this** engine — not whichever backend a realm happened to resolve on
+the `compaction` seam. That distinction is the point of the command: `/compact` is backend-independent
+by design, so a session that existed before this plugin loaded can still reach the old backend through
+it, while `/compactAnyway` calls this engine directly and is live the moment the plugin is active.
+
+### `/compactAnyway` — the simple case
+
+Type it with no arguments, in the composer of the session you want compacted:
+
+```
+/compactAnyway
+```
+
+It forces a summary now — even when the budget is still comfortable, because asking early is how you
+choose what to lose — and answers with one line: which route wrote the summary, which routes refused
+and why, and the resulting pressure against the target.
+
+### `/compactAnyway` — with arguments
+
+```
+/compactAnyway dry                    plan only: budget, zones, ladder, nothing written
+/compactAnyway local-b/big-model      fit the budget of the model you are about to switch to
+/compactAnyway local-b/big-model dry  plan against that model's window, write nothing
+```
+
+Order is free and `dry` also accepts `plan`, `dry-run`, `--dry-run`, `-n`. The route is
+`provider/model` and keeps its case; everything after the first `/` is the model, because model ids
+contain slashes. Anything the parser does not recognise returns the usage line and **touches nothing**,
+so a mistyped flag can never mean "write": that grammar has its own suite (`command.test.mjs`).
+
+The route argument is what answers the question that used to require a failing switch — *will the model
+I am about to pick fit this history?* — before picking it. With `dry` it costs nothing; without `dry`,
+if the answer is that nothing fits, the report names the reachable floor beside the arithmetic floor and
+says plainly that it is the switch that cannot work, not the compaction.
+
+### How the command runs, and what it targets
+
+A slash command executes **between turns** — after one turn ends and before the next begins. It therefore
+compacts through the *manual* transaction (a standalone checkpoint pair reserved with `agent.runMaintenance`),
+the same one `/compact` uses, rather than the open-turn bracket the tool and the automatic pre-step use inside
+a turn. The command reaches that bracket through the **public** `compactNow` entry, not by importing the
+backend's private transaction (which lives in a TypeScript source file Node will not load from `node_modules`).
+Both write an identical durable summary; only the bracket differs, and picking the wrong one is what once made
+a command fail before it ever reached a model. On the manual path the backend selects the range itself; on the
+in-turn paths this plugin lands its own planned span.
+
+With no route argument the target is **the model selected in the chat right now** — read from the agent loop's
+`modelSelection` projection (`pending ?? lastUsed`), which updates the instant you switch and before any request
+header is recorded. The durable header lags a switch, so it is used only as a fallback when that projection has
+no selection yet (a brand-new session). If the selected route names a provider with **no registered adapter**,
+the command reports that plainly rather than searching other routes or swapping silently. A route you named
+explicitly is never swapped either: an unresolvable one is reported as such.
+
+When a plan comes back `noop`, the report names the cause instead of leaving "surface too small" to be guessed
+at: if another compactor (usually DSH's own pressure compactor, whose log events carry a `conductor-*` id) just
+shrank the history, the line says how much and when — `history was already compacted (144 items, ~90639 tokens)
+on <provider>/<model> at 13:04 by DSH's automatic compactor; nothing left to compact`. The same data is in the
+dry-run report as `recentCompaction`. This makes the common race — the shipped compactor acting a step before
+the command — visible rather than looking like a refusal.
+
+### Tools
 
 ```
 compaction_plan({ provider?, model?, incomingTokens? })

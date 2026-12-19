@@ -1,6 +1,6 @@
 {
   "name": "dsh-compact-anyway",
-  "version": "0.2.1",
+  "version": "0.3.6",
   "description": "Compaction backend that reaches the destination model's token budget by construction and writes the summary on whichever route can answer: zone-aware range planning, reserved incoming prompt, hard summary cap, route failover with cooldown, and a reported floor instead of a hard failure.",
   "main": "anyway.js",
   "type": "module",
@@ -8,6 +8,7 @@
     ".": "./anyway.js",
     "./planner": "./planner.js",
     "./routes": "./routes.js",
+    "./command": "./command.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
@@ -15,8 +16,10 @@
     "anyway.js",
     "planner.js",
     "routes.js",
+    "command.js",
     "planner.test.mjs",
     "routes.test.mjs",
+    "command.test.mjs",
     "cordis.patch.yml",
     "icon.svg",
     "locale/",
@@ -25,7 +28,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node planner.test.mjs && node routes.test.mjs"
+    "test": "node planner.test.mjs && node routes.test.mjs && node command.test.mjs"
   },
   "dsh": {
     "bundle": {
